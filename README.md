@@ -10,6 +10,8 @@ Python, Flask, SQLite, Pandas, HTML, CSS, JavaScript, Chart.js
 - Add, view and delete expenses (CRUD)
 - Pandas-powered summary API (`/api/summary`)
 - Pie chart by category and bar chart by month
+- Category filter for expenses
+- CSV export of all expenses (Pandas)
 
 ## Run locally
     pip install -r requirements.txt
@@ -17,6 +19,6 @@ Python, Flask, SQLite, Pandas, HTML, CSS, JavaScript, Chart.js
 Then open http://127.0.0.1:5000
 
 ## Project structure
-    app.py            - Flask routes, database, pandas analysis
+    suyash_expenses.py           - Flask routes, database, pandas analysis
     templates/        - HTML pages (Jinja2)
     static/style.css  - styling
