@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Add expense</h2>
+  <form method="post" action="/add" class="row">
+    <input name="title" placeholder="What did you buy?" required>
+    <input name="amount" type="number" step="0.01" min="0.01" placeholder="Amount" required>
+    <select name="category">
+      <option>Food</option><option>Travel</option><option>Shopping</option>
+      <option>Bills</option><option>Health</option><option>Other</option>
+    </select>
+    <input name="date" type="date" required>
+    <button type="submit">Add</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Total spent: Rs. {{ "%.2f"|format(total) }}</h2>
+  <div class="charts">
+    <div><canvas id="categoryChart"></canvas></div>
+    <div><canvas id="monthChart"></canvas></div>
+  </div>
+</div>
+
+<div class="card">
+    <h2>Your expenses</h2>
+  <form method="get" action="/dashboard" class="row">
+    <select name="category">
+      {% for c in ["All", "Food", "Travel", "Shopping", "Bills", "Health", "Other"] %}
+        <option value="{{ c }}" {% if c == selected %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Filter</button>
+    <a href="/download"><button type="button">Download CSV</button></a>
+  </form>
+  {% if expenses %}
+  <table>
+    <tr><th>Date</th><th>Title</th><th>Category</th><th>Amount</th><th></th></tr>
+    {% for e in expenses %}
+    <tr>
+      <td>{{ e.date }}</td><td>{{ e.title }}</td><td>{{ e.category }}</td>
+      <td>{{ "%.2f"|format(e.amount) }}</td>
+      <td><form method="post" action="/delete/{{ e.id }}"><button class="danger">Delete</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p>No expenses yet. Add your first one above.</p>
+  {% endif %}
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  // fetch the pandas summary from our Flask API, then draw two charts
+  fetch("/api/summary")
+    .then(response => response.json())
+    .then(data => {
+      new Chart(document.getElementById("categoryChart"), {
+        type: "pie",
+        data: { labels: data.categories, datasets: [{ data: data.category_totals }] },
+        options: { plugins: { title: { display: true, text: "Spending by category" } } }
+      });
+      new Chart(document.getElementById("monthChart"), {
+        type: "bar",
+        data: { labels: data.months, datasets: [{ label: "Total (Rs.)", data: data.month_totals }] },
+        options: { plugins: { title: { display: true, text: "Spending by month" } } }
+      });
+    });
+</script>
+{% endblock %}
